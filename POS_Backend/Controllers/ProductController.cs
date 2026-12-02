@@ -4,8 +4,6 @@ using POS_Backend.Logica.Interfaces;
 
 namespace POS_Backend.Controllers;
 
-//Movida la logica de Interfaces de Servicio a POS_Backend.Logica/Interfaces
-
 [ApiController]
 [Route("api/productos")]
 public class ProductController : ApiControllerBase
