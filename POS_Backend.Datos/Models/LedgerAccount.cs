@@ -32,10 +32,8 @@ public class LedgerAccount
 
     [ForeignKey("ParentAccountId")]
     public LedgerAccount? ParentAccount { get; set; }
-
-    [InverseProperty("ParentAccount")]
     public ICollection<LedgerAccount> SubAccounts { get; set; }
-        = new List<LedgerAccount>();
+    =new List<LedgerAccount>();
 
     public ICollection<JournalEntryLine> JournalEntryLines { get; set; }
         = new List<JournalEntryLine>();

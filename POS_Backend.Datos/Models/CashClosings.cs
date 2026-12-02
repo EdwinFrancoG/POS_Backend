@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace POS_Backend.Model;
+namespace POS_Backend.Datos.Models;
 
 public class CashClosings
 {
