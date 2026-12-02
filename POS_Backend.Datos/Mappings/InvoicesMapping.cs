@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using POS_Backend.Datos.Models;
 
@@ -48,26 +47,6 @@ namespace POS_Backend.Datos.Mappings
 
             builder.Property(i => i.RowVersion)
                 .IsRowVersion();
-
-            builder.HasOne(i => i.InvoiceNumberRange)
-                .WithMany(r => r.Invoices)
-                .HasForeignKey(i => i.InvoiceNumberRangeId);
-
-            builder.HasOne(i => i.Customer)
-                .WithMany(c => c.Invoices)
-                .HasForeignKey(i => i.CustomerId);
-
-            builder.HasOne(i => i.User)
-                .WithMany()
-                .HasForeignKey(i => i.UserId);
-
-            builder.HasMany(i => i.InvoiceLines)
-                .WithOne(l => l.Invoice)
-                .HasForeignKey(l => l.InvoiceId);
-        }
-    }
-}
-            builder.HasKey(i => i.Id);
 
             // Una factura no debe desaparecer al borrar su cliente, usuario o rango CAI.
             builder.HasOne(i => i.Customer)

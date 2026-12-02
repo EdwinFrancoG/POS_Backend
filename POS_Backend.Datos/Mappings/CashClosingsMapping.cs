@@ -55,7 +55,7 @@ namespace POS_Backend.Datos.Mappings
                 .HasMaxLength(250);
 
             builder.HasOne(c => c.User)
-                .WithMany()
+                .WithMany(u => u.CashClosings)
                 .HasForeignKey(c => c.UserId);
         }
     }
