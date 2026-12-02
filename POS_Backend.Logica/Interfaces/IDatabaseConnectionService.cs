@@ -1,4 +1,4 @@
-﻿namespace POS_Backend.Logica.Services;
+﻿namespace POS_Backend.Logica.Interfaces;
 
 public interface IDatabaseConnectionService
 {

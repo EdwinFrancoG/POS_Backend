@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using POS_Backend.Datos;
 using POS_Backend.Logica.Domain;
+using POS_Backend.Logica.Interfaces;
 using POS_Backend.Logica.Services;
 
 namespace POS_Backend.Logica;

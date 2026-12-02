@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using POS_Backend.Logica.Dtos;
-using POS_Backend.Logica.Services;
+using POS_Backend.Logica.Interfaces;
 
 namespace POS_Backend.Logica.Domain;
 

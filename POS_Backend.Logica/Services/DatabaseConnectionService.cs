@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using POS_Backend.Datos;
+using POS_Backend.Logica.Interfaces;
 
 namespace POS_Backend.Logica.Services;
 
