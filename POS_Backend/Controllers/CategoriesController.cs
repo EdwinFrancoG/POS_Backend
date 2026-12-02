@@ -34,10 +34,16 @@ namespace POS_Backend.Controllers
             return "value";
         }
 
-        // POST api/<ValuesController>
+        // POST api/Categories
         [HttpPost]
-        public void Post([FromBody] string value)
+        public async Task<ActionResult<string>> InsertCategory([FromBody] Category category)
         {
+            var result = await _categoryService.insertCategory(category);
+            if (result != "OK")
+            {
+                return BadRequest(result);
+            }
+            return Ok(result);
         }
 
         // PUT api/<ValuesController>/5
