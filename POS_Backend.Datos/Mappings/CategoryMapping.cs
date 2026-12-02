@@ -25,8 +25,8 @@ namespace POS_Backend.Datos.Mappings
                 .IsRequired();
 
             builder.HasMany(c => c.Products)
-                .WithOne()
-                .HasForeignKey("CategoryId");
+                .WithOne(p => p.Category)
+                .HasForeignKey(p => p.CategoryId);
         }
     }
 }
