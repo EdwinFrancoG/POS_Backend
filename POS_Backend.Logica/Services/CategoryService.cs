@@ -1,7 +1,7 @@
-﻿using System;
+﻿using POS_Backend.Logica.Domain;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using POS_Backend.Logica.Domain;
 
 namespace POS_Backend.Logica.Services
 {
@@ -21,23 +21,17 @@ namespace POS_Backend.Logica.Services
         }
 
 
+        // Devuelve "OK" si se creó, o el mensaje de validación si no.
+        // Los errores inesperados (base de datos, etc.) los atiende GlobalExceptionHandler.
         public async Task<string> insertCategory(Category category)
         {
-            var response = _categoryDomain.categoryEvaluate(category);
+            // El Id lo genera la base de datos (identity); se ignora el que venga del cliente.
+            category.Id = 0;
 
-            if (response == "OK")
-            {
-                try
-                {
+            // CrearAsync valida, normaliza el nombre, revisa duplicados, activa la categoría y guarda.
+            var resultado = await _categoryDomain.CrearAsync(category);
 
-                }
-                catch (Exception)
-                {
-
-                    throw;
-                }
-            }
-            return "OK";
+            return resultado.Exito ? "OK" : resultado.Error ?? "No se pudo crear la categoría";
         }
     }
 }
