@@ -1,61 +1,60 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using POS_Backend.Logica;
-using POS_Backend.Datos;
-using POS_Backend.Logica.Domain;
-using POS_Backend.Logica.Services;
+using POS_Backend.Logica.Dtos;
+using POS_Backend.Logica.Helpers;
+using POS_Backend.Logica.Interfaces;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+namespace POS_Backend.Controllers;
 
-namespace POS_Backend.Controllers
+[ApiController]
+[Route("api/[controller]")]
+public class CategoriesController : ApiControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class CategoriesController : ControllerBase
+    private readonly ICategoryService _categoryService;
+
+    public CategoriesController(ICategoryService categoryService) => _categoryService = categoryService;
+
+    // GET: api/Categories?onlyActive=true
+    [HttpGet]
+    public async Task<ActionResult<List<CategoryDto>>> GetAll(
+        [FromQuery] bool onlyActive = true, CancellationToken ct = default)
+        => Ok(await _categoryService.GetAllAsync(onlyActive, ct));
+
+    // GET: api/Categories/5
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<CategoryDto>> GetById(int id, CancellationToken ct)
     {
-        private readonly CategoryService _categoryService;
+        var category = await _categoryService.GetByIdAsync(id, ct);
 
-        public CategoriesController(CategoryService categoryService)
-        {
-            _categoryService = categoryService;
-        }
+        if (category is null)
+            return NotFound();
 
-        // GET: api/Categories
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Category>>> GetCategories()
-        {
-            var listCategories = await _categoryService.GetCategories();
-            return Ok(listCategories);
-        }
-
-        // GET api/<ValuesController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
-
-        // POST api/Categories
-        [HttpPost]
-        public async Task<ActionResult<string>> InsertCategory([FromBody] Category category)
-        {
-            var result = await _categoryService.insertCategory(category);
-            if (result != "OK")
-            {
-                return BadRequest(result);
-            }
-            return Ok(result);
-        }
-
-        // PUT api/<ValuesController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<ValuesController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+        return Ok(category);
     }
+
+    // POST: api/Categories
+    [HttpPost]
+    public async Task<IActionResult> Create(CategoryRequest request, CancellationToken ct)
+    {
+        var response = await _categoryService.CreateAsync(request, ct);
+
+        if (!ServiceResponse.IsOk(response))
+            return BadRequest(response);
+
+        return StatusCode(StatusCodes.Status201Created, response);
+    }
+
+    // PUT: api/Categories/5
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, CategoryRequest request, CancellationToken ct)
+        => ToActionResult(await _categoryService.UpdateAsync(id, request, ct));
+
+    // PATCH: api/Categories/5/desactivar
+    [HttpPatch("{id:int}/desactivar")]
+    public async Task<IActionResult> Deactivate(int id, CancellationToken ct)
+        => ToActionResult(await _categoryService.DeactivateAsync(id, ct));
+
+    // PATCH: api/Categories/5/activar
+    [HttpPatch("{id:int}/activar")]
+    public async Task<IActionResult> Activate(int id, CancellationToken ct)
+        => ToActionResult(await _categoryService.ActivateAsync(id, ct));
 }

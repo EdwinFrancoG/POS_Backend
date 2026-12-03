@@ -21,7 +21,9 @@ public static class DependencyInjection
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<ProductDomain>();
         services.AddScoped<CategoryDomain>();
-        services.AddScoped<CategoryService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<CustomerDomain>();
+        services.AddScoped<CustomerService>();
         services.AddScoped<PurchaseOrderDomain>();
         services.AddScoped<InventoryMovementDomain>();
         return services;
