@@ -1,46 +1,94 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using POS_Backend.Logica.Dtos;
+using POS_Backend.Logica.Helpers;
 using POS_Backend.Logica.Interfaces;
 
-namespace POS_Backend.Controllers;
-
-[ApiController]
-[Route("api/proveedores")]
-public class SupplierController : ApiControllerBase
+namespace POS_Backend.Controllers
 {
-    private readonly ISupplierService _supplierService;
-
-    public SupplierController(ISupplierService supplierService) => _supplierService = supplierService;
-
-    [HttpGet]
-    public async Task<ActionResult<List<SupplierDto>>> GetAll(
-        [FromQuery] bool onlyActive = true, CancellationToken ct = default)
-        => Ok(await _supplierService.GetAllAsync(onlyActive, ct));
-
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<SupplierDto>> GetById(int id, CancellationToken ct)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class SuppliersController : ControllerBase
     {
-        var supplier = await _supplierService.GetByIdAsync(id, ct);
+        private readonly ISupplierService _supplierService;
 
-        if (supplier is null)
-            return NotFound();
+        public SuppliersController(ISupplierService supplierService)
+        {
+            _supplierService = supplierService;
+        }
 
-        return Ok(supplier);
+        // GET: api/Suppliers
+        [HttpGet]
+        public async Task<IActionResult> GetSuppliers(
+            [FromQuery] bool onlyActive = true,
+            CancellationToken ct = default)
+        {
+            var suppliers = await _supplierService.GetAllAsync(onlyActive, ct);
+            return Ok(suppliers);
+        }
+
+        // GET: api/Suppliers/5
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetSupplier(
+            int id, CancellationToken ct = default)
+        {
+            var supplier = await _supplierService.GetByIdAsync(id, ct);
+
+            if (supplier == null)
+                return NotFound();
+
+            return Ok(supplier);
+        }
+
+        // POST: api/Suppliers
+        [HttpPost]
+        public async Task<IActionResult> PostSupplier(
+            SupplierRequest request, CancellationToken ct = default)
+        {
+            var response = await _supplierService.CreateAsync(request, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return StatusCode(201, response);
+        }
+
+        // PUT: api/Suppliers/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutSupplier(
+            int id, SupplierRequest request, CancellationToken ct = default)
+        {
+            var response = await _supplierService.UpdateAsync(id, request, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
+
+        // PUT: api/Suppliers/5/activate
+        [HttpPut("{id}/activate")]
+        public async Task<IActionResult> ActivateSupplier(
+            int id, CancellationToken ct = default)
+        {
+            var response = await _supplierService.ActivateAsync(id, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
+
+        // PUT: api/Suppliers/5/deactivate
+        [HttpPut("{id}/deactivate")]
+        public async Task<IActionResult> DeactivateSupplier(
+            int id, CancellationToken ct = default)
+        {
+            var response = await _supplierService.DeactivateAsync(id, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
     }
-
-    [HttpPost]
-    public async Task<IActionResult> Create(SupplierRequest request, CancellationToken ct)
-        => ToActionResult(await _supplierService.CreateAsync(request, ct));
-
-    [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, SupplierRequest request, CancellationToken ct)
-        => ToActionResult(await _supplierService.UpdateAsync(id, request, ct));
-
-    [HttpPatch("{id:int}/desactivar")]
-    public async Task<IActionResult> Deactivate(int id, CancellationToken ct)
-        => ToActionResult(await _supplierService.DeactivateAsync(id, ct));
-
-    [HttpPatch("{id:int}/activar")]
-    public async Task<IActionResult> Activate(int id, CancellationToken ct)
-        => ToActionResult(await _supplierService.ActivateAsync(id, ct));
 }

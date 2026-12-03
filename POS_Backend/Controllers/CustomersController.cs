@@ -1,84 +1,90 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using POS_Backend.Datos;
 using POS_Backend.Datos.Models;
+using POS_Backend.Logica.Services;
 
-namespace POS_Backend.Controllers;
-
-[Route("api/[controller]")]
-[ApiController]
-public class CustomersController : ControllerBase
+namespace POS_Backend.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public CustomersController(AppDbContext context)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CustomersController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly CustomerService _customerService;
 
-    // GET: api/Customers
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Customers>>> GetCustomers()
-    {
-        return await _context.Customers.ToListAsync();
-    }
-
-    // GET: api/Customers/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Customers>> GetCustomer(int id)
-    {
-        var customer = await _context.Customers.FindAsync(id);
-
-        if (customer == null)
+        public CustomersController(CustomerService customerService)
         {
-            return NotFound();
+            _customerService = customerService;
         }
 
-        return customer;
-    }
-
-    // POST: api/Customers
-    [HttpPost]
-    public async Task<ActionResult<Customers>> PostCustomer(Customers customer)
-    {
-        _context.Customers.Add(customer);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(
-            nameof(GetCustomer),
-            new { id = customer.Id },
-            customer);
-    }
-
-    // PUT: api/Customers/5
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutCustomer(int id, Customers customer)
-    {
-        if (id != customer.Id)
+        // GET: api/Customers
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Customers>>> GetCustomers(
+            [FromQuery] bool soloActivos = true)
         {
-            return BadRequest();
+            var clientes = await _customerService.ObtenerTodos(soloActivos);
+            return Ok(clientes);
         }
 
-        _context.Entry(customer).State = EntityState.Modified;
-        await _context.SaveChangesAsync();
-
-        return NoContent();
-    }
-
-    // DELETE: api/Customers/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteCustomer(int id)
-    {
-        var customer = await _context.Customers.FindAsync(id);
-
-        if (customer == null)
+        // GET: api/Customers/5
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Customers>> GetCustomer(int id)
         {
-            return NotFound();
+            var cliente = await _customerService.ObtenerPorId(id);
+
+            if (cliente == null)
+                return NotFound("El cliente no existe");
+
+            return Ok(cliente);
         }
 
-        _context.Customers.Remove(customer);
-        await _context.SaveChangesAsync();
+        // GET: api/Customers/buscar?texto=nombre
+        [HttpGet("buscar")]
+        public async Task<IActionResult> Buscar(string texto)
+        {
+            var clientes = await _customerService.Buscar(texto);
+            return Ok(clientes);
+        }
 
-        return NoContent();
+        // POST: api/Customers
+        [HttpPost]
+        public async Task<IActionResult> PostCustomer(Customers cliente)
+        {
+            var response = await _customerService.Crear(cliente);
+
+            if (response != "OK")
+                return BadRequest(response);
+
+            return CreatedAtAction(
+                nameof(GetCustomer),
+                new { id = cliente.Id },
+                cliente);
+        }
+
+        // PUT: api/Customers/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutCustomer(int id, Customers cliente)
+        {
+            if (id != cliente.Id)
+                return BadRequest("El ID no coincide");
+
+            var response = await _customerService.Actualizar(cliente);
+
+            if (response != "OK")
+                return BadRequest(response);
+
+            return NoContent();
+        }
+
+        // PUT: api/Customers/5/estado?activo=false
+        [HttpPut("{id}/estado")]
+        public async Task<IActionResult> CambiarEstado(
+            int id, [FromQuery] bool activo)
+        {
+            var response = await _customerService.CambiarEstado(id, activo);
+
+            if (response != "OK")
+                return BadRequest(response);
+
+            return Ok(response);
+        }
     }
 }

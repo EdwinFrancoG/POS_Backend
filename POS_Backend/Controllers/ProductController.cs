@@ -1,55 +1,113 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using POS_Backend.Logica.Dtos;
+using POS_Backend.Logica.Helpers;
 using POS_Backend.Logica.Interfaces;
 
-namespace POS_Backend.Controllers;
-
-[ApiController]
-[Route("api/productos")]
-public class ProductController : ApiControllerBase
+namespace POS_Backend.Controllers
 {
-    private readonly IProductService _productService;
-    
-    public ProductController(IProductService productService) => _productService = productService;
-
-    [HttpGet]
-    public async Task<ActionResult<List<ProductDto>>> GetAll(
-        [FromQuery] bool onlyActive = true, CancellationToken ct = default)
-        => Ok(await _productService.GetAllAsync(onlyActive, ct));
-
-    [HttpGet("buscar")]
-    public async Task<ActionResult<List<ProductDto>>> Search(
-        [FromQuery] string? text, CancellationToken ct)
-        => Ok(await _productService.SearchAsync(text, ct));
-
-    [HttpGet("stock-bajo")]
-    public async Task<ActionResult<List<ProductDto>>> GetLowStock(CancellationToken ct)
-        => Ok(await _productService.GetLowStockAsync(ct));
-
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<ProductDto>> GetById(int id, CancellationToken ct)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ProductsController : ControllerBase
     {
-        var product = await _productService.GetByIdAsync(id, ct);
+        private readonly IProductService _productService;
 
-        if (product is null)
-            return NotFound();
+        public ProductsController(IProductService productService)
+        {
+            _productService = productService;
+        }
 
-        return Ok(product);
+        // GET: api/Products
+        [HttpGet]
+        public async Task<IActionResult> GetProducts(
+            [FromQuery] bool onlyActive = true,
+            CancellationToken ct = default)
+        {
+            var products = await _productService.GetAllAsync(onlyActive, ct);
+            return Ok(products);
+        }
+
+        // GET: api/Products/5
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetProduct(
+            int id, CancellationToken ct = default)
+        {
+            var product = await _productService.GetByIdAsync(id, ct);
+
+            if (product == null)
+                return NotFound();
+
+            return Ok(product);
+        }
+
+        // GET: api/Products/search?text=nombre
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchProducts(
+            [FromQuery] string? text,
+            CancellationToken ct = default)
+        {
+            var products = await _productService.SearchAsync(text, ct);
+            return Ok(products);
+        }
+
+        // GET: api/Products/low-stock
+        [HttpGet("low-stock")]
+        public async Task<IActionResult> GetLowStock(
+            CancellationToken ct = default)
+        {
+            var products = await _productService.GetLowStockAsync(ct);
+            return Ok(products);
+        }
+
+        // POST: api/Products
+        [HttpPost]
+        public async Task<IActionResult> PostProduct(
+            ProductRequest request, CancellationToken ct = default)
+        {
+            var response = await _productService.CreateAsync(request, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return StatusCode(201, response);
+        }
+
+        // PUT: api/Products/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutProduct(
+            int id, ProductRequest request, CancellationToken ct = default)
+        {
+            var response = await _productService.UpdateAsync(id, request, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
+
+        // PUT: api/Products/5/activate
+        [HttpPut("{id}/activate")]
+        public async Task<IActionResult> ActivateProduct(
+            int id, CancellationToken ct = default)
+        {
+            var response = await _productService.ActivateAsync(id, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
+
+        // PUT: api/Products/5/deactivate
+        [HttpPut("{id}/deactivate")]
+        public async Task<IActionResult> DeactivateProduct(
+            int id, CancellationToken ct = default)
+        {
+            var response = await _productService.DeactivateAsync(id, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
     }
-
-    [HttpPost]
-    public async Task<IActionResult> Create(ProductRequest request, CancellationToken ct)
-        => ToActionResult(await _productService.CreateAsync(request, ct));
-
-    [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, ProductRequest request, CancellationToken ct)
-        => ToActionResult(await _productService.UpdateAsync(id, request, ct));
-
-    [HttpPatch("{id:int}/desactivar")]
-    public async Task<IActionResult> Deactivate(int id, CancellationToken ct)
-        => ToActionResult(await _productService.DeactivateAsync(id, ct));
-
-    [HttpPatch("{id:int}/activar")]
-    public async Task<IActionResult> Activate(int id, CancellationToken ct)
-        => ToActionResult(await _productService.ActivateAsync(id, ct));
 }

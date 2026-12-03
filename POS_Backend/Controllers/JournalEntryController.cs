@@ -1,39 +1,67 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using POS_Backend.Logica.Dtos;
+using POS_Backend.Logica.Helpers;
 using POS_Backend.Logica.Interfaces;
 
-namespace POS_Backend.Controllers;
-
-[ApiController]
-[Route("api/asientos")]
-public class JournalEntryController : ApiControllerBase
+namespace POS_Backend.Controllers
 {
-    private readonly IJournalEntryService _journalEntryService;
-
-    public JournalEntryController(IJournalEntryService journalEntryService) =>
-        _journalEntryService = journalEntryService;
-
-    [HttpGet]
-    public async Task<ActionResult<List<JournalEntryDto>>> GetAll(
-        [FromQuery] DateTime? from, [FromQuery] DateTime? to, CancellationToken ct)
-        => Ok(await _journalEntryService.GetAllAsync(from, to, ct));
-
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<JournalEntryDto>> GetById(int id, CancellationToken ct)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class JournalEntryController : ControllerBase
     {
-        var entry = await _journalEntryService.GetByIdAsync(id, ct);
+        private readonly IJournalEntryService _journalEntryService;
 
-        if (entry is null)
-            return NotFound();
+        public JournalEntryController(IJournalEntryService journalEntryService)
+        {
+            _journalEntryService = journalEntryService;
+        }
 
-        return Ok(entry);
+        [HttpGet]
+        public async Task<IActionResult> GetAll(
+            [FromQuery] DateTime? fromDate,
+            [FromQuery] DateTime? toDate,
+            CancellationToken ct)
+        {
+            var entries = await _journalEntryService.GetAllAsync(fromDate, toDate, ct);
+            return Ok(entries);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id, CancellationToken ct)
+        {
+            var entry = await _journalEntryService.GetByIdAsync(id, ct);
+
+            if (entry == null)
+                return NotFound($"No existe el asiento con id {id}.");
+
+            return Ok(entry);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(
+            [FromBody] JournalEntryRequest request,
+            CancellationToken ct)
+        {
+            var response = await _journalEntryService.CreateAsync(request, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return StatusCode(201, response);
+        }
+
+        [HttpPost("{id}/void")]
+        public async Task<IActionResult> Void(
+            int id,
+            [FromBody] VoidJournalEntryRequest request,
+            CancellationToken ct)
+        {
+            var response = await _journalEntryService.VoidAsync(id, request, ct);
+
+            if (!ServiceResponse.IsOk(response))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
     }
-
-    [HttpPost]
-    public async Task<IActionResult> Create(JournalEntryRequest request, CancellationToken ct)
-        => ToActionResult(await _journalEntryService.CreateAsync(request, ct));
-
-    [HttpPost("{id:int}/anular")]
-    public async Task<IActionResult> Void(int id, VoidJournalEntryRequest request, CancellationToken ct)
-        => ToActionResult(await _journalEntryService.VoidAsync(id, request, ct));
 }
