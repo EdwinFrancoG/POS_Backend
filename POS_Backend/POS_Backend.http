@@ -1,6 +1,11 @@
 @POS_Backend_HostAddress = http://localhost:5186
 
-GET {{POS_Backend_HostAddress}}/weatherforecast/
+GET {{POS_Backend_HostAddress}}/api/Categories
+Accept: application/json
+
+###
+
+GET {{POS_Backend_HostAddress}}/api/clientes
 Accept: application/json
 
 ###
